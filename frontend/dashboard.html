@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nexus Sales AI Dashboard. Manage sales pipeline, execute AI-driven win predictions, analyze analytics trends, and review activities.">
+    <title>Dashboard | Nexus Sales AI Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-brain" style="color: #000000; font-size: 1.1rem;"></i>
+                </div>
+                <span class="logo-text">NEXUS SALES AI</span>
+            </div>
+
+            <nav aria-label="Main Navigation">
+                <ul class="nav-links">
+                    <li>
+                        <div class="nav-item active" id="nav-overview" onclick="switchTab('overview')" role="button" tabindex="0">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Overview</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" id="nav-leads" onclick="switchTab('leads')" role="button" tabindex="0">
+                            <i class="fa-solid fa-address-book"></i>
+                            <span>Leads</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" id="nav-simulator" onclick="switchTab('simulator')" role="button" tabindex="0">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Deal Simulator</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" id="nav-analytics" onclick="switchTab('analytics')" role="button" tabindex="0">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Analytics</span>
+                        </div>
+                    </li>
+                    <li id="admin-nav-li" style="display: none;">
+                        <div class="nav-item" id="nav-admin" onclick="switchTab('admin')" role="button" tabindex="0">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Admin Panel</span>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="profile-avatar">U</div>
+                    <div class="user-info">
+                        <div class="user-name" id="profile-name">Username</div>
+                        <div class="user-role" id="profile-role">Role</div>
+                    </div>
+                </div>
+                <div class="nav-item text-danger" onclick="handleLogout()" role="button" tabindex="0">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+            <header class="header-bar">
+                <div class="page-title">
+                    <h1 id="main-title">Sales Overview</h1>
+                    <p id="main-subtitle">AI-driven predictive deal analytics & metrics</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openLeadModal()">
+                        <i class="fa-solid fa-plus"></i> Add New Lead
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: OVERVIEW -->
+            <section id="panel-overview" class="tab-panel active">
+                <div class="metrics-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Total Leads</h3>
+                            <div class="kpi-value" id="ov-total-leads">0</div>
+                        </div>
+                        <div class="kpi-icon blue"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Active Pipeline</h3>
+                            <div class="kpi-value" id="ov-active-deals">0</div>
+                        </div>
+                        <div class="kpi-icon purple"><i class="fa-solid fa-fire"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Win Rate %</h3>
+                            <div class="kpi-value" id="ov-conversion-rate">0%</div>
+                        </div>
+                        <div class="kpi-icon green"><i class="fa-solid fa-award"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Pipeline Value</h3>
+                            <div class="kpi-value" id="ov-pipeline-value">$0</div>
+                        </div>
+                        <div class="kpi-icon warning"><i class="fa-solid fa-dollar-sign"></i></div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Pipeline Funnel Conversion <i class="fa-solid fa-filter text-muted"></i></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="funnelChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Prediction Risk Mix <i class="fa-solid fa-circle-nodes text-muted"></i></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="riskMixChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Industry Revenue Allocation <i class="fa-solid fa-chart-simple text-muted"></i></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="industryAllocationChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Recent Activities Feed -->
+                    <div class="activity-feed-card">
+                        <h3>Recent Activity Log</h3>
+                        <div class="activity-list" id="overview-activities">
+                            <!-- Activities populated dynamically -->
+                            <div class="activity-item">
+                                <div class="activity-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                                <div class="activity-body">
+                                    <div class="activity-desc">Loading activities feed...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: LEADS -->
+            <section id="panel-leads" class="tab-panel">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-search-filters">
+                            <div class="search-input-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="leads-search" placeholder="Search leads by name, company, email..." oninput="fetchLeads()">
+                            </div>
+                            <select id="leads-filter-industry" class="select-filter" onchange="fetchLeads()">
+                                <option value="">All Industries</option>
+                                <option value="Tech">Tech</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Retail">Retail</option>
+                                <option value="Energy">Energy</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select id="leads-filter-status" class="select-filter" onchange="fetchLeads()">
+                                <option value="">All Stages</option>
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Qualified">Qualified</option>
+                                <option value="Proposal">Proposal</option>
+                                <option value="Won">Won</option>
+                                <option value="Lost">Lost</option>
+                            </select>
+                            <select id="leads-filter-source" class="select-filter" onchange="fetchLeads()">
+                                <option value="">All Sources</option>
+                                <option value="Website">Website</option>
+                                <option value="Cold Email">Cold Email</option>
+                                <option value="Referral">Referral</option>
+                                <option value="LinkedIn">LinkedIn</option>
+                                <option value="Event">Event</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="resetLeadsFilters()">Reset Filters</button>
+                    </div>
+
+                    <div class="responsive-table-container">
+                        <table class="custom-table" id="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Lead Name</th>
+                                    <th>Company</th>
+                                    <th>Industry</th>
+                                    <th>Deal Value</th>
+                                    <th>Source</th>
+                                    <th>Stage</th>
+                                    <th>AI Win Prob.</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leads-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                                        <i class="fa-solid fa-spinner fa-spin fa-2x" style="margin-bottom: 12px; color: var(--color-primary)"></i>
+                                        <p>Fetching leads from server...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DEAL SIMULATOR -->
+            <section id="panel-simulator" class="tab-panel">
+                <div class="charts-grid" style="grid-template-columns: 1fr 1fr;">
+                    <!-- Simulator Inputs -->
+                    <div class="chart-card">
+                        <h3>Simulate Deal Conditions <i class="fa-solid fa-gears text-muted"></i></h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 0.9rem;">
+                            Adjust parameters below to estimate win probability and outcomes prior to storing lead data.
+                        </p>
+                        <form id="simulator-form" onsubmit="runSimulation(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="sim-name">Lead Name</label>
+                                    <input type="text" id="sim-name" class="form-input" value="Acme Deal Draft">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sim-company">Company</label>
+                                    <input type="text" id="sim-company" class="form-input" value="Acme Corp">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="sim-value">Deal Value ($)</label>
+                                    <input type="number" id="sim-value" class="form-input" value="45000">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sim-engagement">Engagement Score (1-10)</label>
+                                    <input type="number" id="sim-engagement" class="form-input" min="1" max="10" value="6">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="sim-industry">Industry</label>
+                                    <select id="sim-industry" class="form-select">
+                                        <option value="Tech" selected>Tech</option>
+                                        <option value="Healthcare">Healthcare</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Retail">Retail</option>
+                                        <option value="Energy">Energy</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sim-source">Lead Source</label>
+                                    <select id="sim-source" class="form-select">
+                                        <option value="Website">Website</option>
+                                        <option value="Cold Email">Cold Email</option>
+                                        <option value="Referral" selected>Referral</option>
+                                        <option value="LinkedIn">LinkedIn</option>
+                                        <option value="Event">Event</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="sim-status">Sales Stage</label>
+                                <select id="sim-status" class="form-select">
+                                    <option value="New">New</option>
+                                    <option value="Contacted">Contacted</option>
+                                    <option value="Qualified" selected>Qualified</option>
+                                    <option value="Proposal">Proposal</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="sim-notes">Conversation Notes</label>
+                                <textarea id="sim-notes" class="form-textarea" placeholder="E.g. demo done, competitor evaluation, decision maker is interested, no budget constraints..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Calculate AI Win Probability <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Simulator Outputs -->
+                    <div class="chart-card" id="sim-output-card" style="justify-content: center; min-height: 480px;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 40px;" id="sim-placeholder">
+                            <i class="fa-solid fa-brain" style="font-size: 3.5rem; margin-bottom: 20px; color: var(--border-hover)"></i>
+                            <h3>Awaiting Simulation Parameters</h3>
+                            <p style="margin-top: 8px;">Fill in the form data and click calculate to review immediate intelligence insights.</p>
+                        </div>
+                        <div id="sim-results" style="display: none;">
+                            <h3 style="margin-bottom: 24px;">AI Predictive Report <i class="fa-solid fa-robot text-primary"></i></h3>
+                            
+                            <div class="prediction-dashboard-card" style="grid-template-columns: 1fr; border: none; padding: 0;">
+                                <div class="prediction-circle-container" style="border-right: none; padding-right: 0; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); flex-direction: row; justify-content: space-around;">
+                                    <div class="prediction-gauge">
+                                        <svg class="gauge-svg" width="140" height="140">
+                                            <defs>
+                                                <linearGradient id="simCyanBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#00f2fe" />
+                                                    <stop offset="100%" stop-color="#4facfe" />
+                                                </linearGradient>
+                                            </defs>
+                                            <circle class="gauge-bg" cx="70" cy="70" r="60"></circle>
+                                            <circle class="gauge-fill" id="sim-gauge-fill" cx="70" cy="70" r="60"></circle>
+                                        </svg>
+                                        <div class="gauge-text" id="sim-win-rate">0%</div>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px;">
+                                        <span class="user-role" style="font-size: 0.8rem;">Risk Category</span>
+                                        <span id="sim-risk-badge" class="badge">UNKNOWN</span>
+                                    </div>
+                                </div>
+
+                                <div class="prediction-details-text" style="padding-top: 20px;">
+                                    <span class="user-role" style="font-size: 0.8rem; margin-bottom: 4px;">Strategic Recommendation</span>
+                                    <p id="sim-recommendation" style="font-size: 1rem; color: #ffffff; font-weight: 500;">Fill details.</p>
+                                </div>
+                            </div>
+
+                            <div class="ai-factors">
+                                <h5>AI Decision Factors</h5>
+                                <div class="factors-grid">
+                                    <div>
+                                        <span class="user-role" style="font-size: 0.75rem; color: var(--color-success); margin-bottom: 8px; display: block;">Positive Drivers</span>
+                                        <ul class="factor-list" id="sim-positive-factors"></ul>
+                                    </div>
+                                    <div>
+                                        <span class="user-role" style="font-size: 0.75rem; color: var(--color-danger); margin-bottom: 8px; display: block;">Risk Blocks</span>
+                                        <ul class="factor-list" id="sim-negative-factors"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ANALYTICS -->
+            <section id="panel-analytics" class="tab-panel">
+                <div class="metrics-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Closed Won Revenue</h3>
+                            <div class="kpi-value" id="an-won-revenue">$0</div>
+                        </div>
+                        <div class="kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Avg Win Probability</h3>
+                            <div class="kpi-value" id="an-avg-probability">0%</div>
+                        </div>
+                        <div class="kpi-icon blue"><i class="fa-solid fa-microchip"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Active Leads</h3>
+                            <div class="kpi-value" id="an-active-leads">0</div>
+                        </div>
+                        <div class="kpi-icon purple"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    </div>
+                </div>
+
+                <div class="charts-grid" style="grid-template-columns: 2fr 1fr;">
+                    <div class="chart-card">
+                        <h3>Monthly Sales Velocity <i class="fa-solid fa-chart-line text-muted"></i></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="monthlySalesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Lead Source Attribution <i class="fa-solid fa-bullseye text-muted"></i></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="sourceDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h3>Top Industries by Volume</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">Distribution of active and closed deals across business sectors.</p>
+                    <div class="responsive-table-container">
+                        <table class="custom-table" id="industry-table">
+                            <thead>
+                                <tr>
+                                    <th>Industry Sector</th>
+                                    <th>Leads Count</th>
+                                    <th>Aggregated Deal Value</th>
+                                    <th>Average Deal Size</th>
+                                </tr>
+                            </thead>
+                            <tbody id="industry-table-body">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted)">No industry details available.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: ADMIN PANEL -->
+            <section id="panel-admin" class="tab-panel">
+                <div class="metrics-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Registered Users</h3>
+                            <div class="kpi-value" id="adm-total-users">0</div>
+                        </div>
+                        <div class="kpi-icon blue"><i class="fa-solid fa-user-gear"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Global Platform Deals</h3>
+                            <div class="kpi-value" id="adm-total-leads">0</div>
+                        </div>
+                        <div class="kpi-icon purple"><i class="fa-solid fa-server"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <h3>Global Valuation</h3>
+                            <div class="kpi-value" id="adm-global-pipeline">$0</div>
+                        </div>
+                        <div class="kpi-icon warning"><i class="fa-solid fa-globe"></i></div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h3>User Accounts Administration</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">Review registered platform members, change privilege groups, or prune obsolete users.</p>
+                    <div class="responsive-table-container">
+                        <table class="custom-table" id="admin-users-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Registration Date</th>
+                                    <th>Privilege Group</th>
+                                    <th>Leads Managed</th>
+                                    <th>System Options</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted)">Loading registered users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: ADD/EDIT LEAD -->
+    <div class="modal-backdrop" id="lead-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="lead-modal-title">Create Sales Lead</h2>
+                <button class="modal-close" onclick="closeLeadModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <!-- Modal Alerts -->
+            <div id="modal-alert" class="alert-box danger" style="display: none;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="modal-alert-message">Error</span>
+            </div>
+            <form id="lead-form" onsubmit="handleSaveLead(event)">
+                <input type="hidden" id="lead-id-input">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="lead-name">Contact Full Name *</label>
+                        <input type="text" id="lead-name" class="form-input" required placeholder="E.g. Elon Musk">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="lead-company">Company Name *</label>
+                        <input type="text" id="lead-company" class="form-input" required placeholder="E.g. Tesla Inc">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="lead-email">Email Address</label>
+                        <input type="email" id="lead-email" class="form-input" placeholder="elon@tesla.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="lead-phone">Phone Number</label>
+                        <input type="text" id="lead-phone" class="form-input" placeholder="+1-555-0199">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="lead-value">Deal Valuation ($) *</label>
+                        <input type="number" id="lead-value" class="form-input" required min="0" placeholder="E.g. 50000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="lead-engagement">Engagement Score (1-10) *</label>
+                        <select id="lead-engagement" class="form-select" required>
+                            <option value="1">1 - Cold / No Reply</option>
+                            <option value="2">2</option>
+                            <option value="3">3 - Low response</option>
+                            <option value="4">4</option>
+                            <option value="5">5 - Average traction</option>
+                            <option value="6">6</option>
+                            <option value="7">7 - Warm responses</option>
+                            <option value="8">8</option>
+                            <option value="9">9 - High engagement</option>
+                            <option value="10">10 - Multi-stakeholder calls</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="lead-industry">Industry Vertical *</label>
+                        <select id="lead-industry" class="form-select" required>
+                            <option value="" disabled selected>Select Industry</option>
+                            <option value="Tech">Tech</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Retail">Retail</option>
+                            <option value="Energy">Energy</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="lead-source">Lead Channel Source *</label>
+                        <select id="lead-source" class="form-select" required>
+                            <option value="Website">Website</option>
+                            <option value="Cold Email">Cold Email</option>
+                            <option value="Referral">Referral</option>
+                            <option value="LinkedIn">LinkedIn</option>
+                            <option value="Event">Event</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="lead-status">Current Sales Stage</label>
+                    <select id="lead-status" class="form-select">
+                        <option value="New">New</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Qualified">Qualified</option>
+                        <option value="Proposal">Proposal</option>
+                        <option value="Won">Won</option>
+                        <option value="Lost">Lost</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="lead-notes">Meeting Notes & CRM Feed</label>
+                    <textarea id="lead-notes" class="form-textarea" placeholder="Details about customer requirements, blockers, competitors..."></textarea>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeLeadModal()">Cancel</button>
+                    <button type="submit" id="save-lead-btn" class="btn btn-primary">Save Lead & Analyze</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AI ANALYSIS VIEW -->
+    <div class="modal-backdrop" id="analysis-modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <div class="modal-header">
+                <h2>AI Deal Intelligence Report</h2>
+                <button class="modal-close" onclick="closeAnalysisModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div id="analysis-modal-loading" class="prediction-loader">
+                <div class="loader-ring"></div>
+                <div class="loader-status">Running Nexus Sales AI Engine...</div>
+                <div class="loader-progress">Analyzing historical coefficients and deal risk vectors</div>
+            </div>
+
+            <div id="analysis-modal-body" style="display: none;">
+                <!-- Main prediction outcomes -->
+                <div class="prediction-dashboard-card">
+                    <div class="prediction-circle-container">
+                        <div class="prediction-gauge">
+                            <svg class="gauge-svg" width="140" height="140">
+                                <defs>
+                                    <linearGradient id="cyanBlueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#00f2fe" />
+                                        <stop offset="100%" stop-color="#4facfe" />
+                                    </linearGradient>
+                                </defs>
+                                <circle class="gauge-bg" cx="70" cy="70" r="60"></circle>
+                                <circle class="gauge-fill" id="modal-gauge-fill" cx="70" cy="70" r="60"></circle>
+                            </svg>
+                            <div class="gauge-text" id="modal-win-rate">0%</div>
+                        </div>
+                        <div class="risk-tag">
+                            <span class="user-role" style="font-size: 0.75rem; margin-right: 4px;">Risk Level:</span>
+                            <span id="modal-risk-badge" class="badge">MEDIUM</span>
+                        </div>
+                    </div>
+
+                    <div class="prediction-details-text">
+                        <span class="user-role" style="font-size: 0.75rem; margin-bottom: 2px;">Assigned Prospect</span>
+                        <h4 id="modal-lead-name">Prospect Name</h4>
+                        <span class="user-role" style="font-size: 0.75rem; margin-bottom: 2px; margin-top: 10px;">Strategic Recommendation</span>
+                        <p id="modal-recommendation">Review points.</p>
+                    </div>
+                </div>
+
+                <!-- Decision Drivers -->
+                <div class="ai-factors">
+                    <h5>AI Identified Win Drivers & Risk Blocks</h5>
+                    <div class="factors-grid">
+                        <div>
+                            <span class="user-role" style="font-size: 0.75rem; color: var(--color-success); margin-bottom: 8px; display: block;">Positive Drivers</span>
+                            <ul class="factor-list" id="modal-positive-factors">
+                                <li class="factor-item positive"><i class="fa-solid fa-circle-plus"></i> Factor one</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="user-role" style="font-size: 0.75rem; color: var(--color-danger); margin-bottom: 8px; display: block;">Risk Factors</span>
+                            <ul class="factor-list" id="modal-negative-factors">
+                                <li class="factor-item negative"><i class="fa-solid fa-circle-minus"></i> Block one</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; margin-top: 32px;">
+                    <button class="btn btn-primary" onclick="closeAnalysisModal()">Acknowledge Insights</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
