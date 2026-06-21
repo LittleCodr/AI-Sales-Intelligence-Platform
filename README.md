@@ -1,4 +1,4 @@
-# Nexus Sales AI Platform
+# Nexus Sales AI Platwform
 ### AI-Driven Sales Intelligence & Deal Outcome Prediction Platform
 
 Nexus Sales AI is a complete, production-ready SaaS platform built to help sales teams, founders, and managers log business prospects, forecast deal conversions with a rule-based AI engine, and visualize pipeline metrics through custom interactive dashboards.
